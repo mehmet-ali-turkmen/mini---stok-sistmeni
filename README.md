@@ -1,13 +1,13 @@
 # 🧾 Mini Stok Sistemi
 
-Bu proje, C# Console App kullanılarak geliştirilmiş basit bir stok yönetim sistemidir.
+Bu proje, C# Console Application kullanılarak geliştirilmiş ve SQL Server ile entegre edilmiş basit bir stok yönetim sistemidir.
 
 ## 🚀 Özellikler
 
-- ➕ Ürün ekleme
-- 📋 Ürün listeleme
-- ❌ Ürün silme
-- 🔄 Ürün güncelleme
+- ➕ Ürün ekleme (SQL INSERT)
+- 📋 Ürün listeleme (SQL SELECT)
+- ❌ Ürün silme (SQL DELETE)
+- 🔄 Ürün güncelleme (SQL UPDATE)
 - 🔍 ID bazlı işlem yapma
 - ⚠️ Hatalı girişlere karşı validation (TryParse)
 
@@ -15,19 +15,34 @@ Bu proje, C# Console App kullanılarak geliştirilmiş basit bir stok yönetim s
 
 - C#
 - .NET Console Application
-- List<T>
-- OOP (Object-Oriented Programming)
+- SQL Server (SQLEXPRESS)
+- ADO.NET (SqlConnection, SqlCommand)
+- Parametreli sorgular (@param)
+
+## 🗄️ Veritabanı Yapısı
+
+**Database:** MiniStokDb  
+**Table:** Urunler
+
+| Alan | Tip |
+|-----|-----|
+| Id | int (Primary Key, Identity) |
+| UrunAdi | nvarchar(100) |
+| Fiyat | decimal(18,2) |
+| Stok | int |
 
 ## 🎯 Amaç
 
-Bu proje, temel C# bilgilerini pekiştirmek ve gerçek bir uygulama mantığı geliştirmek amacıyla yapılmıştır.
+Bu proje, C# ve SQL Server kullanarak veri tabanı ile çalışan bir uygulama geliştirme mantığını öğrenmek amacıyla yapılmıştır.
 
 ## 📌 Öğrendiklerim
 
-- Menü tabanlı uygulama geliştirme
-- Kullanıcıdan veri alma ve doğrulama
-- List ile veri yönetimi
-- CRUD işlemleri (Create, Read, Update, Delete)
-- Hata yönetimi ve kontrol mekanizmaları
+- C# ile SQL Server bağlantısı kurma
+- ADO.NET kullanımı
+- CRUD işlemlerini veritabanı üzerinden gerçekleştirme
+- Parametreli sorgular ile güvenli veri işlemleri
+- Kullanıcı girişlerini doğrulama (validation)
 
-## 📷 Örnek Kullanım
+## ▶️ Nasıl Çalıştırılır
+
+1. Projeyi klonlayın:
