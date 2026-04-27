@@ -43,6 +43,27 @@ Bu proje, C# ve SQL Server kullanarak veri tabanı ile çalışan bir uygulama g
 - Parametreli sorgular ile güvenli veri işlemleri
 - Kullanıcı girişlerini doğrulama (validation)
 
+
+
 ## ▶️ Nasıl Çalıştırılır
 
 1. Projeyi klonlayın:
+## ▶️ Nasıl Çalıştırılır
+
+1. Projeyi klonlayın:
+
+```bash
+git clone https://github.com/mehmet-ali-turkmen/mini-stok-sistemi.git
+```
+2. SQL Server'da MiniStokDb veritabanını oluşturun
+3. Urunler tablosunu oluşturun
+4. Connection string'i kontrol edin
+5. Visual Studio ile çalıştırın (F5)
+
+## 💻 Geliştirici
+
+Mehmet Ali Türkmen
+
+
+
+
