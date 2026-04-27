@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data.SqlClient;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,6 +9,9 @@ namespace MiniStokSistemi
 {
     internal class Program
     {
+        static string connectionString = "Server=.\\SQLEXPRESS;Database=MiniStokDb;Trusted_Connection=True;";
+
+
         static List<Urun> Urunlist = new List<Urun>();
         static void Main(string[] args)
         {
@@ -103,133 +107,147 @@ namespace MiniStokSistemi
             yeniUrun.ID = siradakiId;
             siradakiId++;
 
-            Urunlist.Add(yeniUrun);
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+
+                string query = "INSERT INTO Urunler (UrunAdi, Fiyat, Stok) VALUES (@ad, @fiyat, @stok)";
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@ad", UrunAdi);
+                cmd.Parameters.AddWithValue("@fiyat", Fiyat);
+                cmd.Parameters.AddWithValue("@stok", stok);
+
+                cmd.ExecuteNonQuery();
+            }
             Console.WriteLine("\nÜrün başarıyla eklendi");
 
         }
 
         static void UrunListele()
         {
-            Console.WriteLine("\n--- Ürün Listesi ---");
-            if (Urunlist.Count == 0)
-            { Console.WriteLine("Henüz Ürün yok"); }
-            else
+            using (SqlConnection conn = new SqlConnection(connectionString))
             {
-                foreach (var u in Urunlist)
-                { Console.WriteLine($"Ürün Adı:{u.UrunAdi} ,ID:{u.ID}, Fiyat:{u.Fiyat} , Stok:{u.Stok}"); }
+                conn.Open();
 
+                string query = "SELECT * FROM Urunler";
 
+                SqlCommand cmd = new SqlCommand(query, conn);
+                SqlDataReader reader = cmd.ExecuteReader();
 
+                Console.WriteLine("\n--- Ürün Listesi ---");
+
+                while (reader.Read())
+                {
+                    Console.WriteLine(
+                        $"ID:{reader["Id"]} | " +
+                        $"Ad:{reader["UrunAdi"]} | " +
+                        $"Fiyat:{reader["Fiyat"]} | " +
+                        $"Stok:{reader["Stok"]}"
+                    );
+                }
+
+                Console.WriteLine("---------------------\n");
             }
 
-
-            Console.WriteLine("---------------------\n");
-
         }
-
-
 
         static void UrunSil()
         {
-            Console.WriteLine("Silmek istediğiniz ürün adını giriniz:");
-            string SilinecekUrunAdi = Console.ReadLine().Trim().ToLower();
+            Console.WriteLine("Silmek istediğiniz ürün ID'sini giriniz:");
 
-            Urun silinecek = null;
-
-            foreach (var u in Urunlist)
-            {
-                if (u.UrunAdi.Trim().ToLower() == SilinecekUrunAdi)
-                {
-                    silinecek = u;
-                    break;
-                }
-            }
-
-            if (silinecek != null)
-            {
-                Urunlist.Remove(silinecek);
-                Console.WriteLine("Ürün başarıyla silindi.");
-            }
-            else
-            {
-                Console.WriteLine("Ürün bulunamadı.");
-            }
-        }
-
-        static int siradakiId = 1;
-
-        static void UrunGuncelle()
-        {
-            Console.WriteLine("Güncellemek istediğiniz ürün ID'sini giriniz:");
             int id;
-
             if (!int.TryParse(Console.ReadLine(), out id))
             {
                 Console.WriteLine("Geçersiz ID");
                 return;
             }
 
-            Urun guncellenecek = null;
-
-            foreach (var u in Urunlist)
+            using (SqlConnection conn = new SqlConnection(connectionString))
             {
-                if (u.ID == id)
+                conn.Open();
+
+                string query = "DELETE FROM Urunler WHERE Id = @id";
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@id", id);
+
+                int etkilenenSatir = cmd.ExecuteNonQuery();
+
+                if (etkilenenSatir > 0)
                 {
-                    guncellenecek = u;
-                    break;
+                    Console.WriteLine("Ürün başarıyla silindi.");
                 }
-            }
-
-            if (guncellenecek != null)
-            {
-                Console.WriteLine("Yeni ürün adını giriniz:");
-                string yeniAd = Console.ReadLine();
-
-                decimal YeniFiyat;
-
-                while (true)
+                else
                 {
-                    Console.WriteLine("Ürünün Yeni Fiyatı: ");
-                    string deger = Console.ReadLine();
-
-                    if (decimal.TryParse(deger, out YeniFiyat) && YeniFiyat > 0)
-                    {
-                        break;
-                    }
-                    else
-                    {
-                        Console.WriteLine("Hatalı giriş! Lütfen geçerli bir fiyat giriniz.");
-                    }
+                    Console.WriteLine("Ürün bulunamadı.");
                 }
-
-                int Yenistok;
-
-                while (true)
-                {
-                    Console.WriteLine("Ürün Stok: ");
-                    string sayi = Console.ReadLine();
-
-                    if (int.TryParse(sayi, out Yenistok) && Yenistok >= 0)
-                    {
-                        break;
-                    }
-                    else
-                    {
-                        Console.WriteLine("Hatalı giriş! Lütfen geçerli bir stok giriniz.");
-                    }
-                }
-
-                guncellenecek.UrunAdi = yeniAd;
-                guncellenecek.Fiyat = YeniFiyat;
-                guncellenecek.Stok = Yenistok;
-
-                Console.WriteLine("Ürün başarıyla güncellendi.");
-            }
-            else
-            {
-                Console.WriteLine("Ürün bulunamadı.");
             }
         }
-    }
-}
 
+
+
+
+        static int siradakiId = 1;
+        static void UrunGuncelle()
+        {
+            Console.WriteLine("Güncellemek istediğiniz ürün ID'sini giriniz:");
+
+            int id;
+            if (!int.TryParse(Console.ReadLine(), out id))
+            {
+                Console.WriteLine("Geçersiz ID");
+                return;
+            }
+
+            Console.WriteLine("Yeni ürün adını giriniz:");
+            string yeniAd = Console.ReadLine();
+
+            decimal yeniFiyat;
+            while (true)
+            {
+                Console.WriteLine("Yeni fiyat:");
+                string deger = Console.ReadLine();
+
+                if (decimal.TryParse(deger, out yeniFiyat) && yeniFiyat > 0)
+                    break;
+
+                Console.WriteLine("Geçersiz fiyat");
+            }
+
+            int yeniStok;
+            while (true)
+            {
+                Console.WriteLine("Yeni stok:");
+                string sayi = Console.ReadLine();
+
+                if (int.TryParse(sayi, out yeniStok) && yeniStok >= 0)
+                    break;
+
+                Console.WriteLine("Geçersiz stok");
+            }
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+
+                string query = "UPDATE Urunler SET UrunAdi=@ad, Fiyat=@fiyat, Stok=@stok WHERE Id=@id";
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@ad", yeniAd);
+                cmd.Parameters.AddWithValue("@fiyat", yeniFiyat);
+                cmd.Parameters.AddWithValue("@stok", yeniStok);
+                cmd.Parameters.AddWithValue("@id", id);
+
+                int sonuc = cmd.ExecuteNonQuery();
+
+                if (sonuc > 0)
+                    Console.WriteLine("Ürün güncellendi");
+                else
+                    Console.WriteLine("Ürün bulunamadı");
+            }
+        }
+
+    }
+    
+}
